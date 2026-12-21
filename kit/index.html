@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>導入キット（各校PTA向け）｜わが家のスマホ・SNS 1分チェック</title>
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#fbf7f0;--card:#fff;--ink:#2b2a28;--sub:#6b665e;--red:#b8432f;--green:#2f7d6d;--line:#e8e1d4}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:"M PLUS Rounded 1c",system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.8}
+  .wrap{max-width:760px;margin:0 auto;padding:28px 18px 56px}
+  h1{font-size:22px;font-weight:800;line-height:1.4}
+  h1 small{display:block;font-size:13px;color:var(--sub)}
+  .lead{margin-top:10px;font-size:14px}
+  section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin-top:16px}
+  h2{font-size:16px;font-weight:800;margin-bottom:8px}
+  ol,ul{padding-left:1.4em;font-size:14px}
+  li{margin:4px 0}
+  .role{display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:13px}
+  .role div{border-radius:12px;padding:10px 12px;color:#fff}
+  .role b{display:block;font-size:14px}
+  .role .a{background:var(--green)} .role .b{background:var(--red)}
+  pre{background:#2b2a28;color:#f3efe6;border-radius:10px;padding:12px;font-size:12px;overflow:auto;max-height:320px;line-height:1.5}
+  button{font:inherit;font-weight:800;border:none;border-radius:10px;padding:9px 16px;margin-top:8px;background:var(--ink);color:#fff;cursor:pointer}
+  code{background:#f1ece3;border-radius:4px;padding:0 4px;font-size:13px}
+  .warn{background:#fdf1e7;border-color:#f0d3bd}
+  .note{font-size:13px;color:var(--sub)}
+  @media (max-width:520px){ .role{grid-template-columns:1fr} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1><small>わが家のスマホ・SNS 1分チェック</small>導入キット（各校PTA向け）</h1>
+  <p class="lead">学校ごとに、回答を集めるGoogleフォームを作り、その学校専用のアプリのURLを発行する手順です。作業は30分ほど、パソコンで行ってください。回答は各校PTAのフォームにだけ届きます。</p>
+
+  <section>
+    <h2>役割分担</h2>
+    <div class="role">
+      <div class="a"><b>アプリの提供・改良</b>アプリの作成者（個人）が行います。改良は全校に同時に反映されます。</div>
+      <div class="b"><b>データの管理・配布・問い合わせ</b>各校PTAが行います。集まった回答は各校PTAが管理し、保護者からの問い合わせにも各校PTAが対応します。</div>
+    </div>
+  </section>
+
+  <section>
+    <h2>データを集めない場合</h2>
+    <p style="font-size:14px">啓発だけに使う場合は、準備は要りません。次のURLをそのまま配ってください。送信ボタンは出ず、回答はどこにも記録されません。<br><code>https://sumaho-appli.github.io/sumaho-check/</code></p>
+  </section>
+
+  <section>
+    <h2>手順1　Googleフォームを作る</h2>
+    <ol>
+      <li>PTAで管理しているGoogleアカウントで <a href="https://forms.google.com/" target="_blank" rel="noopener">Googleフォーム</a> を開き、<b>空白</b>のフォームを新しく作る（質問は何も入れない）</li>
+      <li>編集画面右上の「︙」→「<b>Apps Script</b>」を押す（別のタブで開きます）</li>
+      <li>最初から入っている <code>function myFunction() {…}</code> を全部消す（Ctrl＋A → Delete）</li>
+      <li>下のスクリプトを「コピー」して貼り付ける</li>
+      <li>1行目付近の <code>○○小学校PTA</code> を、自分の団体名に書き換える（保護者の画面に「回答は○○が集計します」と表示されます）</li>
+      <li>💾（保存）を押し、上のメニューが <code>setup</code> になっていることを確認して「▷ 実行」を押す</li>
+      <li>初回は権限の確認が出ます。「権限を確認」→ アカウントを選ぶ →「Googleはこのアプリを確認していません」と出たら「詳細」→「（安全ではないページ）に移動」→「許可」（自分で貼ったスクリプトなので問題ありません）</li>
+      <li>下の「実行ログ」に、URLが2つ出ます。<b>【配布用ページ】のURL</b>をコピーして控えておく</li>
+    </ol>
+    <pre id="code">// ============ ここだけ書き換えてください ============
+const SCHOOL = &#x27;○○小学校PTA&#x27;;   // 保護者の画面に「回答は○○が集計します」と出る名前
+// ===================================================
+
+const APP = &#x27;https://sumaho-appli.github.io/sumaho-check/&#x27;;
+// アプリと同じ順番・同じ文字にしてあります。書き換えないでください。
+const Q = [
+  [&#x27;区分&#x27;, [&#x27;低学年&#x27;, &#x27;高学年&#x27;, &#x27;中学生&#x27;]],
+  [&#x27;専用の機器&#x27;, [&#x27;持っている&#x27;, &#x27;持っていない&#x27;]],
+  [&#x27;持たせる予定&#x27;, [&#x27;ある&#x27;, &#x27;ない&#x27;]],
+  [&#x27;機器を貸す&#x27;, [&#x27;ある&#x27;, &#x27;ない&#x27;]],
+  [&#x27;関心&#x27;, [&#x27;ある&#x27;, &#x27;あまりない&#x27;]],
+  [&#x27;情報を見ている&#x27;, [&#x27;はい&#x27;, &#x27;まだ&#x27;]],
+  [&#x27;市の指針&#x27;, [&#x27;はい&#x27;, &#x27;まだ&#x27;]],
+  [&#x27;持たせる時期&#x27;, [&#x27;はい&#x27;, &#x27;まだ&#x27;]],
+  [&#x27;大人の姿&#x27;, [&#x27;はい&#x27;, &#x27;まだ&#x27;]],
+  [&#x27;フィルタリング&#x27;, [&#x27;はい&#x27;, &#x27;まだ&#x27;]],
+  [&#x27;課金の承認&#x27;, [&#x27;はい&#x27;, &#x27;まだ&#x27;]],
+  [&#x27;夜は持ち込まない&#x27;, [&#x27;はい&#x27;, &#x27;まだ&#x27;]],
+  [&#x27;アプリは許可制&#x27;, [&#x27;はい&#x27;, &#x27;まだ&#x27;]],
+  [&#x27;動画・ゲームを把握&#x27;, [&#x27;はい&#x27;, &#x27;まだ&#x27;]],
+  [&#x27;絶対ダメの約束&#x27;, [&#x27;はい&#x27;, &#x27;まだ&#x27;]],
+  [&#x27;叱らない約束&#x27;, [&#x27;はい&#x27;, &#x27;まだ&#x27;]],
+  [&#x27;時間のルール&#x27;, [&#x27;はい&#x27;, &#x27;まだ&#x27;]],
+  [&#x27;仲間外れ・悪口&#x27;, [&#x27;はい&#x27;, &#x27;まだ&#x27;]],
+  [&#x27;知らない人から連絡&#x27;, [&#x27;はい&#x27;, &#x27;まだ&#x27;]],
+  [&#x27;こわい画面を見たら&#x27;, [&#x27;はい&#x27;, &#x27;まだ&#x27;]],
+  [&#x27;投稿の約束&#x27;, [&#x27;はい&#x27;, &#x27;まだ&#x27;]],
+  [&#x27;写真をさらされたら&#x27;, [&#x27;はい&#x27;, &#x27;まだ&#x27;]],
+  [&#x27;相談できる大人&#x27;, [&#x27;はい&#x27;, &#x27;まだ&#x27;]],
+  [&#x27;パスワード&#x27;, [&#x27;はい&#x27;, &#x27;まだ&#x27;]],
+  [&#x27;返信のルール&#x27;, [&#x27;はい&#x27;, &#x27;まだ&#x27;]]
+];
+
+function setup() {
+  const form = FormApp.getActiveForm();
+  if (form.getItems().length &gt; 0) {
+    Logger.log(&#x27;このフォームにはすでに質問があります。新しい空のフォームを作って、そちらで実行してください。&#x27;);
+    return;
+  }
+  form.setTitle(&#x27;わが家のスマホ・SNS 1分チェック（&#x27; + SCHOOL + &#x27;）&#x27;);
+  form.setDescription(&#x27;アプリで答えた内容が入っています。回答は無記名です。&#x27;);
+  try { form.setCollectEmail(false); } catch (e) {}
+
+  const ids = [];
+  Q.forEach(([title, choices]) =&gt; {
+    const item = form.addMultipleChoiceItem().setTitle(title).setChoiceValues(choices).setRequired(false);
+    const url = form.createResponse().withItemResponse(item.createResponse(choices[0])).toPrefilledUrl();
+    ids.push(Number(url.match(/entry\.(\d+)=/)[1]).toString(36));
+  });
+  form.addParagraphTextItem().setTitle(&#x27;わかりにくかった点・ご意見（任意）&#x27;).setRequired(false);
+
+  const fid = form.getPublishedUrl().match(/\/d\/e\/([^/]+)\//)[1];
+  const q = &#x27;f=&#x27; + fid + &#x27;&amp;e=&#x27; + ids.join(&#x27;.&#x27;) + &#x27;&amp;n=&#x27; + encodeURIComponent(SCHOOL);
+  Logger.log(&#x27;【配布用ページ】このURLをブラウザで開いてください（アプリのURL・QRコード・案内文が出ます）\n&#x27; + APP + &#x27;share.html?&#x27; + q);
+  Logger.log(&#x27;【保護者に配るアプリのURL】\n&#x27; + APP + &#x27;?&#x27; + q);
+}
+</pre>
+    <button onclick="copyCode(this)">スクリプトをコピー</button>
+  </section>
+
+  <section>
+    <h2>手順2　フォームを公開する</h2>
+    <ol>
+      <li>Googleフォームの編集画面に戻り、再読み込みする（26問ができています）</li>
+      <li>右上の「<b>公開</b>」を押す</li>
+      <li>「設定」→「回答」で、<b>「ログインを必須にする」がオフ</b>になっていることを確認する（学校・団体のGoogleアカウントでは、オンになっていることがあります。オンのままだと回答が届きません）</li>
+      <li>「回答」タブ →「スプレッドシートにリンク」で、集計用のスプレッドシートを作る（おすすめ）</li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>手順3　配布用ページで確認して、配る</h2>
+    <ol>
+      <li>控えておいた【配布用ページ】のURLをブラウザで開く。アプリのURL・QRコード・案内文が表示されます</li>
+      <li>アプリのURLを自分のスマホで開き、最後まで答えて「回答を送る」を押す</li>
+      <li>フォームの「回答」タブに1件届いたら成功。テスト回答は「︙」→「すべての回答を削除」で消す</li>
+      <li>案内文とURL（またはQRコード）を、すぐーる・学校だより・懇談会などで配る</li>
+    </ol>
+  </section>
+
+  <section class="warn">
+    <h2>注意</h2>
+    <ul>
+      <li>スクリプトの実行は1回だけです（2回目は自動で止まり、何もしません）。</li>
+      <li>フォームの質問は、追加・削除・名前の変更・並べ替えをしないでください。アプリからの回答が正しく入らなくなります。</li>
+      <li>回答は無記名ですが、学校名やクラスを尋ねる質問は追加しないでください（家庭の特定を防ぐため）。</li>
+      <li>アプリのURLを一度開いたスマホは、その学校を記憶します。ホーム画面に追加しても、同じ学校に回答が届きます。</li>
+    </ul>
+  </section>
+
+  <p class="note" style="margin-top:16px">参考：宗像市「児童生徒の携帯電話等の利用に関する指針」（宗像市教育委員会・宗像市立学校PTA会長連絡会）</p>
+</div>
+<script>
+function copyCode(btn){
+  const t=document.getElementById('code').textContent;
+  const done=ok=>{const s=btn.textContent;btn.textContent=ok?'コピーしました':'コピーできませんでした。範囲を選んでコピーしてください';setTimeout(()=>btn.textContent=s,2000);};
+  try{navigator.clipboard.writeText(t).then(()=>done(true),()=>done(false));}catch(e){done(false);}
+}
+</script>
+</body>
+</html>

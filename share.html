@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>配布用ページ｜わが家のスマホ・SNS 1分チェック</title>
+<meta name="robots" content="noindex">
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<style>
+  :root{--bg:#fbf7f0;--card:#fff;--ink:#2b2a28;--sub:#6b665e;--red:#b8432f;--line:#e8e1d4;--accent:#f2b134}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:"M PLUS Rounded 1c",system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.7}
+  .wrap{max-width:720px;margin:0 auto;padding:24px 18px 48px}
+  h1{font-size:20px;font-weight:800}
+  h1 small{display:block;font-size:12px;color:var(--sub);font-weight:700}
+  .school{display:inline-block;margin-top:8px;background:var(--red);color:#fff;font-weight:800;border-radius:99px;padding:3px 14px}
+  section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin-top:16px}
+  h2{font-size:15px;font-weight:800;margin-bottom:8px}
+  .url{font-size:12px;word-break:break-all;background:#f6f2ea;border-radius:8px;padding:8px 10px}
+  .qr{text-align:center}
+  .qr img{width:300px;height:300px;max-width:100%;image-rendering:pixelated}
+  .qr p{font-size:12px;color:var(--sub)}
+  textarea{width:100%;height:230px;font:inherit;font-size:13px;border:1px solid var(--line);border-radius:8px;padding:10px;background:#fff}
+  button{font:inherit;font-weight:800;border:none;border-radius:10px;padding:9px 16px;margin-top:8px;background:var(--ink);color:#fff;cursor:pointer}
+  .note{font-size:13px;color:var(--sub)}
+  ol{padding-left:1.3em;font-size:14px}
+  .err{background:#fdecea;border-color:#f3c1b8}
+  @media print{ button,.noprint{display:none} body{background:#fff} section{break-inside:avoid} }
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script>
+const APP = "https://sumaho-appli.github.io/sumaho-check/";
+const q = new URLSearchParams(location.search);
+const f = q.get("f"), e = q.get("e"), n = q.get("n") || "";
+const esc = t => String(t).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const el = document.getElementById("app");
+
+if (!f || !e || e.split(".").length !== 25) {
+  el.innerHTML = `<h1>配布用ページ</h1>
+    <section class="err"><h2>学校専用のURLから開いてください</h2>
+    <p class="note">このページは、導入キットのスクリプトを実行したときに出てくる「配布用ページ」のURLから開くと、
+    その学校専用のアプリのURL・QRコード・案内文が表示されます。</p>
+    <p class="note" style="margin-top:8px"><a href="kit/">導入キット（手順書）はこちら</a></p></section>`;
+} else {
+  const appUrl = APP + "?" + new URLSearchParams({f, e, n}).toString();
+  const notice =
+`【1分でできます】わが家のスマホ・SNSチェック
+
+保護者の皆様へ
+
+お子さんのスマホ・SNSについて、ご家庭の取り組みを2択で振り返るチェックです。
+終わると、ご家庭に合った「今日からできること」が表示されます。
+
+▼こちらから（無記名・登録不要・約1〜2分）
+${appUrl}
+
+最後に「回答を送る」を押していただいた回答（無記名）は、${n || "PTA"}で集計し、今後の取り組みの参考にさせていただきます。
+
+${n}`;
+  el.innerHTML = `
+    <h1><small>わが家のスマホ・SNS 1分チェック</small>配布用ページ</h1>
+    ${n ? `<span class="school">${esc(n)}</span>` : ""}
+
+    <section>
+      <h2>① 保護者に配るアプリのURL</h2>
+      <div class="url" id="url">${esc(appUrl)}</div>
+      <button class="noprint" onclick="copy('url', this)">URLをコピー</button>
+    </section>
+
+    <section class="qr">
+      <h2>② 紙で配るときのQRコード</h2>
+      <div id="qr"></div>
+      <p class="noprint">画像を長押し（パソコンは右クリック）で保存できます。</p>
+    </section>
+
+    <section>
+      <h2>③ すぐーる等で送る案内文</h2>
+      <textarea id="notice">${esc(notice)}</textarea>
+      <button class="noprint" onclick="copy('notice', this)">案内文をコピー</button>
+      <p class="note">送信元に合わせて、自由に書き換えてください。</p>
+    </section>
+
+    <section class="noprint">
+      <h2>配る前の確認（1回だけ）</h2>
+      <ol>
+        <li>①のURLを自分のスマホで開き、最後まで答えて「回答を送る」を押す</li>
+        <li>Googleフォームの「回答」タブに1件届いていることを確かめる</li>
+        <li>確かめたら、そのテスト回答を削除する（「回答」タブの「︙」→「すべての回答を削除」）</li>
+      </ol>
+      <p class="note" style="margin-top:6px">届かないときは、フォームが「公開」されているか、設定の「回答」で「ログインを必須にする」がオフになっているかを確認してください。</p>
+    </section>`;
+  try {
+    const qr = qrcode(0, "M"); qr.addData(appUrl); qr.make();
+    document.getElementById("qr").innerHTML = `<img alt="アプリのQRコード" src="${qr.createDataURL(8, 2)}">`;
+  } catch (err) {
+    document.getElementById("qr").innerHTML = `<p>QRコードを表示できませんでした。①のURLから、お使いのQRコード作成ツールで作ってください。</p>`;
+  }
+}
+function copy(id, btn) {
+  const node = document.getElementById(id);
+  const text = node.value !== undefined ? node.value : node.textContent;
+  const done = ok => { const t = btn.textContent; btn.textContent = ok ? "コピーしました" : "コピーできませんでした"; setTimeout(() => btn.textContent = t, 1600); };
+  try { navigator.clipboard.writeText(text).then(() => done(true), () => done(false)); } catch (err) { done(false); }
+}
+</script>
+</body>
+</html>

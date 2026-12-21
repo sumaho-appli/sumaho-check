@@ -119,6 +119,7 @@
   .send.demo{background:#eee9df;color:var(--sub);box-shadow:none;font-size:13px}
   .demo-tag{font-size:11px;font-weight:700;color:#fff;background:var(--sub);border-radius:99px;padding:2px 8px;margin-left:6px;vertical-align:middle}
   .send.done{background:#e6f2ee;color:var(--sonae);box-shadow:none;font-size:14px}
+  .whosum{text-align:center;font-size:11px;color:var(--sub);margin-top:5px}
   .opinion{display:block;text-align:center;font-size:12px;color:var(--sub);margin-top:6px}
   footer{font-size:10px;color:var(--sub);text-align:center;line-height:1.5;padding-top:6px}
   .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;font-size:13px;padding:8px 14px;border-radius:99px;opacity:0;transition:.3s;pointer-events:none;white-space:nowrap}
@@ -341,23 +342,33 @@ const prepScored=()=>PREP.filter(x=>x.score!==false);
 [LOWER,ELEM,JUNIOR].forEach(d=>{ d.items.forEach(x=>{ if(REF[x.k]) x.adv.ref=REF[x.k]; }); d.nophone.yes.ref=d.nophone.no.ref="2-(1)"; });
 PREP.forEach(x=>{ if(x.adv && REF[x.k]) x.adv.ref=REF[x.k]; });
 
-/* ================= 回答の送信（Googleフォーム事前入力） =================
-   FORM.base にフォームの viewform のURL、FORM.entry に各質問の entry 番号を入れる。
-   base が空のあいだは、送信ボタンを出さない。 */
-const FORM = {
-  base:"https://docs.google.com/forms/d/e/1FAIpQLSc3XIjfM900XYpDYsE8QO0zgvzbLmdBXtijDyPckxbkl19UJA/viewform",
-  entry:{
-    mode:"794325398", own:"2064253868", plan:"1619862304", lend:"1532163773",
-    interest:"2129949854", info:"1710792073", guideline:"194491583", when:"188924526", adult:"240661248",
-    filter:"1000383614", billing:"1146618751", night:"492420556", apps:"1379827274", watch:"1750398903",
-    ng:"1520306739", help:"1412747094",
-    time:"298471210", group:"1241479261", stranger:"1843394607", scary:"317230953",
-    post:"768642993", leak:"506667378", consult:"1982992710",
-    password:"1068552104", reply:"148525815"
-  }
-};
-/* β版：/beta/ に置いたものは回答を送信しない（市の担当者・モニター保護者向け）
-   お試しモード：公開版のURLの末尾に ?demo を付けても回答を送信しない
+/* ================= 回答の送り先（学校ごと） =================
+   送り先は、各校PTAが導入キットのスクリプトで作った「学校専用URL」から読み取る。
+     ?f=フォームID&e=質問番号（36進数を「.」でつないだもの。KEYS の順）&n=集計する団体名
+   一度開くとこの端末に記憶し、ホーム画面のアプリから開いても同じ学校に送る。
+   ?reset で記憶を消す。学校専用URL以外から開いた場合は、送信ボタンを出さない（啓発のみ）。 */
+const KEYS=["mode","own","plan","lend","interest","info","guideline","when","adult",
+  "filter","billing","night","apps","watch","ng","help",
+  "time","group","stranger","scary","post","leak","consult","password","reply"];
+const SCHOOL_STORE="sumahoCheck.school";
+const SCHOOL=(()=>{
+  let q; try{ q=new URLSearchParams(location.search); }catch(e){ return null; }
+  const st={ get(){ try{ return JSON.parse(localStorage.getItem(SCHOOL_STORE)||"null"); }catch(e){ return null; } },
+             set(v){ try{ localStorage.setItem(SCHOOL_STORE,JSON.stringify(v)); }catch(e){} },
+             del(){ try{ localStorage.removeItem(SCHOOL_STORE); }catch(e){} } };
+  if(q.has("reset")){ st.del(); return null; }
+  let c=null;
+  if(q.get("f") && q.get("e")) { c={f:q.get("f"),e:q.get("e"),n:q.get("n")||""}; st.set(c); }
+  else c=st.get();
+  if(!c) return null;
+  const ids=String(c.e).split(".").map(x=>parseInt(x,36));
+  if(ids.length!==KEYS.length || ids.some(x=>!Number.isFinite(x))) return null;
+  const entry={}; KEYS.forEach((k,i)=>entry[k]=String(ids[i]));
+  return {name:c.n, base:"https://docs.google.com/forms/d/e/"+encodeURIComponent(c.f)+"/viewform", entry};
+})();
+const FORM = SCHOOL ? {base:SCHOOL.base, entry:SCHOOL.entry} : {base:"", entry:{}};
+/* β版：/beta/ に置いたものは回答を送信しない（確認用）
+   お試しモード：URLの末尾に ?demo を付けても回答を送信しない
    ※公開版と β版は同じ index.html。β版で確認できたら、そのまま公開版にコピーする */
 const BETA = (()=>{ try{ return /\/beta\//.test(location.pathname); }catch(e){ return false; } })();
 const DEMO = BETA || (()=>{ try{ return new URLSearchParams(location.search).has("demo"); }catch(e){ return false; } })();
@@ -372,6 +383,7 @@ function sendAnswers(btn){
     .then(()=>{ sent=true; render(); })
     .catch(()=>{ btn.disabled=false; btn.textContent="送信できませんでした。もう一度押してください"; });
 }
+function esc(t){ return String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
 function formUrl(){
   if(!FORM.base) return "";
   const p=new URLSearchParams({usp:"pp_url"});
@@ -535,7 +547,8 @@ function card(r,head,part,first,nav){
     ${DEMO?`<div class="send demo">${BETA?"β版":"お試しモード"}：回答は送信されません</div>`:formUrl()?(sent
       ? `<div class="send done">✓ 送信しました。ご協力ありがとうございます</div>
          <a class="opinion" href="${formUrl()}" target="_blank" rel="noopener">ご意見・わかりにくかった点を書く（任意）</a>`
-      : `<button class="send" onclick="sendAnswers(this)">📮 回答を送る（無記名・ワンタップ）</button>`):""}
+      : `<button class="send" onclick="sendAnswers(this)">📮 回答を送る（無記名・ワンタップ）</button>
+         <div class="whosum">回答は${SCHOOL&&SCHOOL.name?esc(SCHOOL.name):"学校のPTA"}が無記名で集計します</div>`):""}
     <div class="row"><button class="sm" onclick="restart()">↺ もう一度</button><button class="sm" onclick="share()">🔗 リンクをコピー</button></div>
   </div>`;
 }
